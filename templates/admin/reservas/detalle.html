@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado_badge %}
+{% block titulo %}Reserva #{{ reserva.id }}{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Reserva #{{ reserva.id }} {{ estado_badge(reserva.estado) }}</h1>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('reportes.pdf_reserva', reserva_id=reserva.id) }}" class="btn btn-outline-marca">
+      <i class="bi bi-file-earmark-pdf me-1"></i> Comprobante
+    </a>
+    <a href="{{ url_for('admin.reserva_editar', reserva_id=reserva.id) }}" class="btn btn-marca">
+      <i class="bi bi-pencil me-1"></i> Editar
+    </a>
+    <a href="{{ url_for('admin.reservas') }}" class="btn btn-outline-secondary">Volver</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white"><strong>Datos de la reserva</strong></div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between"><span>Cliente</span>
+          <strong>{{ reserva.cliente_nombre }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Correo</span>
+          <span>{{ reserva.cliente_email }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Teléfono</span>
+          <span>{{ reserva.cliente_telefono or '—' }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Fecha</span>
+          <strong>{{ reserva.fecha|fecha_larga }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Hora</span>
+          <strong>{{ reserva.hora|hora_corta }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Personas</span>
+          <span>{{ reserva.personas }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Mesa</span>
+          <span>{{ reserva.mesa_numero or 'Sin asignar' }}</span></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Total pre-orden</span>
+          <strong class="text-marca">{{ reserva.total|dinero }}</strong></li>
+        {% if reserva.notas %}
+          <li class="list-group-item"><span class="text-muted small d-block">Notas</span>{{ reserva.notas }}</li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white"><strong>Cambiar estado</strong></div>
+      <div class="card-body d-flex flex-wrap gap-2">
+        {% for estado in estados %}
+          <form method="post" action="{{ url_for('admin.reserva_estado', reserva_id=reserva.id) }}">
+            <input type="hidden" name="estado" value="{{ estado }}">
+            <button class="btn btn-sm btn-outline-marca" {% if estado == reserva.estado %}disabled{% endif %}>
+              {{ estado|capitalize }}
+            </button>
+          </form>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white"><strong>Platos pre-ordenados</strong></div>
+      <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+          <thead class="table-light">
+            <tr><th></th><th>Plato</th><th>Cantidad</th><th>Precio</th><th class="text-end">Subtotal</th></tr>
+          </thead>
+          <tbody>
+            {% for item in detalle %}
+              <tr>
+                <td style="width: 80px;">
+                  <img src="{{ imagen_url(item.plato_imagen) }}" class="rounded" alt="{{ item.plato_nombre }}"
+                       style="width: 64px; height: 46px; object-fit: cover;">
+                </td>
+                <td>{{ item.plato_nombre }}</td>
+                <td>{{ item.cantidad }}</td>
+                <td>{{ item.precio_unitario|dinero }}</td>
+                <td class="text-end">{{ item.subtotal|dinero }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-muted text-center py-4">Esta reserva no incluye pre-orden.</td></tr>
+            {% endfor %}
+          </tbody>
+          {% if detalle %}
+            <tfoot class="table-light">
+              <tr><th colspan="4" class="text-end">Total</th>
+                  <th class="text-end">{{ reserva.total|dinero }}</th></tr>
+            </tfoot>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

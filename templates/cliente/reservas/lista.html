@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado_badge %}
+{% block titulo %}Mis citas{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Mis citas</h1>
+  <a href="{{ url_for('cliente.reserva_nueva') }}" class="btn btn-marca">
+    <i class="bi bi-calendar-plus me-1"></i> Agendar cita
+  </a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4">
+    <select class="form-select" name="estado">
+      <option value="">Todos los estados</option>
+      {% for e in estados %}
+        <option value="{{ e }}" {% if estado == e %}selected{% endif %}>{{ e|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4 d-flex gap-2">
+    <button class="btn btn-outline-marca" type="submit">Filtrar</button>
+    <a href="{{ url_for('cliente.reservas') }}" class="btn btn-outline-secondary">Limpiar</a>
+  </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover tabla-compacta mb-0 align-middle">
+      <thead class="table-light">
+        <tr><th>#</th><th>Fecha</th><th>Hora</th><th>Personas</th><th>Mesa</th><th>Total</th>
+            <th>Estado</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in reservas %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.fecha|fecha_larga }}</td>
+            <td>{{ r.hora|hora_corta }}</td>
+            <td>{{ r.personas }}</td>
+            <td>{{ r.mesa_numero or 'Por asignar' }}</td>
+            <td>{{ r.total|dinero }}</td>
+            <td>{{ estado_badge(r.estado) }}</td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('cliente.reserva_detalle', reserva_id=r.id) }}"
+                 class="btn btn-sm btn-outline-secondary" title="Ver"><i class="bi bi-eye"></i></a>
+              <a href="{{ url_for('cliente.reserva_comprobante', reserva_id=r.id) }}"
+                 class="btn btn-sm btn-outline-marca" title="Comprobante PDF">
+                <i class="bi bi-file-earmark-pdf"></i>
+              </a>
+              {% if r.estado in ('pendiente', 'confirmada') %}
+                <a href="{{ url_for('cliente.reserva_editar', reserva_id=r.id) }}"
+                   class="btn btn-sm btn-outline-secondary" title="Editar"><i class="bi bi-pencil"></i></a>
+                <form method="post" action="{{ url_for('cliente.reserva_cancelar', reserva_id=r.id) }}"
+                      class="d-inline" data-confirmar="¿Cancelar tu cita del {{ r.fecha }}?">
+                  <button class="btn btn-sm btn-outline-danger" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No tienes citas con ese filtro.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+:root {
+  --marca: #b5411f;
+  --marca-oscuro: #8d3117;
+  --marca-suave: #fdf2e9;
+}
+
+body {
+  background-color: #faf7f4;
+}
+
+.bg-marca { background-color: var(--marca) !important; }
+.bg-marca-suave { background-color: var(--marca-suave) !important; }
+.text-marca { color: var(--marca) !important; }
+
+.btn-marca {
+  background-color: var(--marca);
+  border-color: var(--marca);
+  color: #fff;
+}
+.btn-marca:hover { background-color: var(--marca-oscuro); border-color: var(--marca-oscuro); color: #fff; }
+
+.btn-outline-marca { color: var(--marca); border-color: var(--marca); }
+.btn-outline-marca:hover { background-color: var(--marca); color: #fff; }
+
+.img-plato {
+  height: 190px;
+  object-fit: cover;
+}
+
+.img-miniatura {
+  height: 96px;
+  width: 100%;
+  object-fit: cover;
+}
+
+.card-plato { transition: transform .15s ease, box-shadow .15s ease; }
+.card-plato:hover { transform: translateY(-4px); box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .12) !important; }
+
+.hero {
+  background: linear-gradient(120deg, rgba(181, 65, 31, .92), rgba(230, 126, 34, .85)),
+              url("../img/hero.svg") center/cover no-repeat;
+  color: #fff;
+  border-radius: 1rem;
+}
+
+.tarjeta-metrica .display-6 { font-weight: 700; color: var(--marca); }
+
+.tabla-compacta td, .tabla-compacta th { vertical-align: middle; }
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--marca);
+  box-shadow: 0 0 0 .2rem rgba(181, 65, 31, .15);
+}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import selector_platos %}
+{% block titulo %}{{ accion }} cita{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-1">{{ accion }} cita</h1>
+<p class="text-muted">Elige fecha y hora, y si quieres adelanta tu pedido.</p>
+
+<form method="post" novalidate>
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label" for="fecha">Fecha</label>
+          <input type="date" class="form-control" id="fecha" name="fecha" min="{{ hoy }}"
+                 value="{{ reserva.fecha or hoy }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="hora">Hora</label>
+          <input type="time" class="form-control" id="hora" name="hora"
+                 value="{{ reserva.hora|hora_corta if reserva.hora else '19:00' }}" required>
+          <div class="form-text">Atendemos de 11:00 a 22:00.</div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="personas">Número de personas</label>
+          <input type="number" min="1" max="30" class="form-control" id="personas" name="personas"
+                 value="{{ reserva.personas or 2 }}" required>
+        </div>
+      </div>
+      <div class="mt-3">
+        <label class="form-label" for="notas">Notas para el restaurante</label>
+        <textarea class="form-control" id="notas" name="notas" rows="2"
+                  placeholder="Alergias, celebración, preferencia de mesa...">{{ reserva.notas or '' }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white"><strong>Pre-orden (opcional)</strong></div>
+    <div class="card-body">
+      {{ selector_platos(platos, seleccionados) }}
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button class="btn btn-marca" type="submit">{{ accion }} cita</button>
+    <a href="{{ url_for('cliente.reservas') }}" class="btn btn-outline-secondary">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

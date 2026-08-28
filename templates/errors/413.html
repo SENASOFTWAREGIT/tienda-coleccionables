@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Archivo demasiado grande{% endblock %}
+
+{% block contenido %}
+<div class="text-center py-5">
+  <i class="bi bi-file-earmark-x display-1 text-warning"></i>
+  <h1 class="h2 mt-3">413 — La imagen es demasiado grande</h1>
+  <p class="text-muted">Sube una imagen de máximo 4 MB en formato PNG, JPG, GIF o WEBP.</p>
+  <a href="{{ url_for('public.index') }}" class="btn btn-marca">Volver al inicio</a>
+</div>
+{% endblock %}

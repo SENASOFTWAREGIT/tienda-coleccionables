@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado_badge, tarjeta_plato %}
+{% block titulo %}Mi cuenta{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1">Hola, {{ usuario.nombre }}</h1>
+    <p class="text-muted mb-0">Gestiona tus citas en El Restaurante de Mamá.</p>
+  </div>
+  <a href="{{ url_for('cliente.reserva_nueva') }}" class="btn btn-marca">
+    <i class="bi bi-calendar-plus me-1"></i> Agendar cita
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  {% for etiqueta, valor, icono in [
+      ('Mis citas', total_reservas, 'bi-calendar-week'),
+      ('Pendientes', pendientes, 'bi-hourglass-split'),
+      ('Confirmadas', confirmadas, 'bi-check2-circle')] %}
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm tarjeta-metrica">
+        <div class="card-body text-center">
+          <i class="bi {{ icono }} fs-4 text-muted"></i>
+          <div class="display-6">{{ valor }}</div>
+          <div class="small text-muted">{{ etiqueta }}</div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <strong>Mis últimas citas</strong>
+    <a href="{{ url_for('cliente.reservas') }}" class="small text-marca">Ver todas</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover tabla-compacta mb-0 align-middle">
+      <thead class="table-light">
+        <tr><th>#</th><th>Fecha</th><th>Hora</th><th>Personas</th><th>Total</th><th>Estado</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in reservas %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.fecha|fecha_larga }}</td>
+            <td>{{ r.hora|hora_corta }}</td>
+            <td>{{ r.personas }}</td>
+            <td>{{ r.total|dinero }}</td>
+            <td>{{ estado_badge(r.estado) }}</td>
+            <td class="text-end">
+              <a href="{{ url_for('cliente.reserva_detalle', reserva_id=r.id) }}"
+                 class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">
+              Todavía no tienes citas.
+              <a href="{{ url_for('cliente.reserva_nueva') }}">Agenda la primera</a>.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h2 class="h5 mb-3">Recomendados de la casa</h2>
+<div class="row row-cols-1 row-cols-md-3 g-4">
+  {% for plato in destacados %}
+    <div class="col">{{ tarjeta_plato(plato, url_for('public.detalle_plato', plato_id=plato.id)) }}</div>
+  {% else %}
+    <div class="col-12"><p class="text-muted">El catálogo aún no tiene platos disponibles.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

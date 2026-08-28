@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Error del servidor{% endblock %}
+
+{% block contenido %}
+<div class="text-center py-5">
+  <i class="bi bi-exclamation-triangle display-1 text-danger"></i>
+  <h1 class="h2 mt-3">500 — Algo salió mal</h1>
+  <p class="text-muted">
+    Revisa que MySQL esté encendido y que la base de datos esté importada.
+  </p>
+  <a href="{{ url_for('public.index') }}" class="btn btn-marca">Volver al inicio</a>
+</div>
+{% endblock %}
