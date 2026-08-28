@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Bandeja paisa">
+  <rect width="400" height="280" fill="#b4531f"/>
+  <circle cx="200" cy="126" r="78" fill="#ffffff" opacity="0.92"/>
+  <circle cx="200" cy="126" r="50" fill="#b4531f" opacity="0.55"/>
+  <rect x="0" y="222" width="400" height="58" fill="#000000" opacity="0.45"/>
+  <text x="200" y="258" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#ffffff"
+        text-anchor="middle">Bandeja paisa</text>
+</svg>

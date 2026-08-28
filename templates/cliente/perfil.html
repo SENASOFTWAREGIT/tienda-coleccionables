@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Mi perfil{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <h1 class="h3 mb-3">Mi perfil</h1>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <form method="post" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="nombre">Nombre completo</label>
+            <input type="text" class="form-control" id="nombre" name="nombre"
+                   value="{{ cuenta.nombre }}" required minlength="3">
+          </div>
+          <div class="row g-3">
+            <div class="col-md-7">
+              <label class="form-label" for="email">Correo electrónico</label>
+              <input type="email" class="form-control" id="email" name="email"
+                     value="{{ cuenta.email }}" required>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label" for="telefono">Teléfono</label>
+              <input type="tel" class="form-control" id="telefono" name="telefono"
+                     value="{{ cuenta.telefono or '' }}">
+            </div>
+          </div>
+          <hr class="my-4">
+          <div class="mb-3">
+            <label class="form-label" for="password">Nueva contraseña</label>
+            <input type="password" class="form-control" id="password" name="password" minlength="6"
+                   placeholder="Déjalo vacío para conservar la actual">
+            <div class="form-text">Mínimo 6 caracteres.</div>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-marca" type="submit">Guardar cambios</button>
+            <a href="{{ url_for('cliente.dashboard') }}" class="btn btn-outline-secondary">Volver</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

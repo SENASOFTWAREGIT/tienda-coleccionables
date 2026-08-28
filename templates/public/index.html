@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tarjeta_plato %}
+{% block titulo %}El Restaurante de Mamá — Reserva tu mesa{% endblock %}
+
+{% block contenido %}
+<section class="hero p-4 p-md-5 mb-5">
+  <div class="row align-items-center">
+    <div class="col-lg-7">
+      <h1 class="display-5 fw-bold mb-3">Comida casera, mesa lista para ti</h1>
+      <p class="lead mb-4">
+        Agenda tu cita en línea, escoge los platos que quieres encontrar servidos
+        y llega directo a la mesa. Sin filas, sin esperas.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        {% if usuario and usuario.rol == 'cliente' %}
+          <a href="{{ url_for('cliente.reserva_nueva') }}" class="btn btn-light btn-lg">
+            <i class="bi bi-calendar-plus me-1"></i> Agendar cita
+          </a>
+        {% elif usuario and usuario.rol == 'admin' %}
+          <a href="{{ url_for('admin.dashboard') }}" class="btn btn-light btn-lg">
+            <i class="bi bi-speedometer2 me-1"></i> Ir al panel
+          </a>
+        {% else %}
+          <a href="{{ url_for('auth.registro') }}" class="btn btn-light btn-lg">
+            <i class="bi bi-person-plus me-1"></i> Crear cuenta
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar sesión
+          </a>
+        {% endif %}
+        <a href="{{ url_for('public.catalogo') }}" class="btn btn-outline-light btn-lg">Ver el menú</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="d-flex justify-content-between align-items-end mb-3">
+  <div>
+    <h2 class="h3 mb-1">Nuestros favoritos</h2>
+    <p class="text-muted mb-0">Los platos que más piden nuestros clientes.</p>
+  </div>
+  <a href="{{ url_for('public.catalogo') }}" class="btn btn-outline-marca">Ver catálogo completo</a>
+</div>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+  {% for plato in destacados %}
+    <div class="col">
+      {{ tarjeta_plato(plato, url_for('public.detalle_plato', plato_id=plato.id)) }}
+    </div>
+  {% else %}
+    <div class="col-12">
+      <div class="alert alert-info mb-0">Aún no hay platos publicados en el catálogo.</div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4 mt-5">
+  {% for icono, titulo, texto in [
+      ('bi-calendar-check', 'Agenda en segundos', 'Elige fecha, hora y número de personas. Te asignamos la mesa.'),
+      ('bi-basket', 'Pre-ordena tus platos', 'Selecciona del menú y calcula tu total antes de llegar.'),
+      ('bi-file-earmark-pdf', 'Comprobante en PDF', 'Descarga el comprobante de tu cita cuando quieras.')] %}
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm h-100 text-center p-4">
+        <i class="bi {{ icono }} fs-1 text-marca"></i>
+        <h3 class="h5 mt-3">{{ titulo }}</h3>
+        <p class="text-muted small mb-0">{{ texto }}</p>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

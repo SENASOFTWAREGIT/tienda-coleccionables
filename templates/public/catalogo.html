@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tarjeta_plato %}
+{% block titulo %}Menú — El Restaurante de Mamá{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">Nuestro menú</h1>
+
+<form class="row g-2 mb-4" method="get" action="{{ url_for('public.catalogo') }}">
+  <div class="col-md-5">
+    <input type="search" class="form-control" name="q" value="{{ busqueda }}" placeholder="Buscar plato...">
+  </div>
+  <div class="col-md-4">
+    <select class="form-select" name="categoria">
+      <option value="">Todas las categorías</option>
+      {% for categoria in categorias %}
+        <option value="{{ categoria.id }}" {% if categoria.id == categoria_id %}selected{% endif %}>
+          {{ categoria.nombre }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3 d-flex gap-2">
+    <button class="btn btn-marca flex-grow-1" type="submit"><i class="bi bi-search me-1"></i>Filtrar</button>
+    <a href="{{ url_for('public.catalogo') }}" class="btn btn-outline-secondary">Limpiar</a>
+  </div>
+</form>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+  {% for plato in platos %}
+    <div class="col">{{ tarjeta_plato(plato, url_for('public.detalle_plato', plato_id=plato.id)) }}</div>
+  {% else %}
+    <div class="col-12"><div class="alert alert-warning mb-0">No encontramos platos con esos filtros.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tarjeta_plato %}
+{% block titulo %}{{ plato.nombre }} — El Restaurante de Mamá{% endblock %}
+
+{% block contenido %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('public.catalogo') }}">Menú</a></li>
+    <li class="breadcrumb-item active">{{ plato.nombre }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <img src="{{ imagen_url(plato.imagen) }}" class="img-fluid rounded shadow-sm w-100"
+         style="max-height: 420px; object-fit: cover;" alt="{{ plato.nombre }}">
+  </div>
+  <div class="col-lg-6">
+    <span class="badge bg-marca-suave text-marca mb-2">{{ plato.categoria_nombre }}</span>
+    <h1 class="h2">{{ plato.nombre }}</h1>
+    <p class="fs-3 fw-bold text-marca">{{ plato.precio|dinero }}</p>
+    <p class="text-muted">{{ plato.descripcion or 'Sin descripción.' }}</p>
+    {% if usuario and usuario.rol == 'cliente' %}
+      <a href="{{ url_for('cliente.reserva_nueva') }}" class="btn btn-marca btn-lg">
+        <i class="bi bi-calendar-plus me-1"></i> Agendar y pre-ordenar
+      </a>
+    {% elif not usuario %}
+      <a href="{{ url_for('auth.registro') }}" class="btn btn-marca btn-lg">
+        <i class="bi bi-person-plus me-1"></i> Crea tu cuenta para reservar
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+{% if relacionados %}
+  <h2 class="h4 mt-5 mb-3">También te puede gustar</h2>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+    {% for otro in relacionados %}
+      <div class="col">{{ tarjeta_plato(otro, url_for('public.detalle_plato', plato_id=otro.id)) }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

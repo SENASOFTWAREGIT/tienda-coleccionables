@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado_badge %}
+{% block titulo %}Reservas{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Reservas</h1>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('reportes.pdf_reservas', **filtros) }}" class="btn btn-outline-marca">
+      <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+    </a>
+    <a href="{{ url_for('admin.reserva_nueva') }}" class="btn btn-marca">
+      <i class="bi bi-calendar-plus me-1"></i> Nueva reserva
+    </a>
+  </div>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-3">
+    <input type="search" class="form-control" name="q" value="{{ filtros.q }}" placeholder="Cliente o correo...">
+  </div>
+  <div class="col-md-2">
+    <select class="form-select" name="estado">
+      <option value="">Todos los estados</option>
+      {% for estado in estados %}
+        <option value="{{ estado }}" {% if filtros.estado == estado %}selected{% endif %}>{{ estado|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <input type="date" class="form-control" name="desde" value="{{ filtros.desde }}" title="Desde">
+  </div>
+  <div class="col-md-2">
+    <input type="date" class="form-control" name="hasta" value="{{ filtros.hasta }}" title="Hasta">
+  </div>
+  <div class="col-md-3 d-flex gap-2">
+    <button class="btn btn-outline-marca" type="submit">Filtrar</button>
+    <a href="{{ url_for('admin.reservas') }}" class="btn btn-outline-secondary">Limpiar</a>
+  </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover tabla-compacta mb-0 align-middle">
+      <thead class="table-light">
+        <tr><th>#</th><th>Cliente</th><th>Fecha</th><th>Hora</th><th>Pers.</th><th>Mesa</th>
+            <th>Total</th><th>Estado</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in reservas %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>
+              {{ r.cliente_nombre }}
+              <small class="d-block text-muted">{{ r.cliente_email }}</small>
+            </td>
+            <td>{{ r.fecha|fecha_larga }}</td>
+            <td>{{ r.hora|hora_corta }}</td>
+            <td>{{ r.personas }}</td>
+            <td>{{ r.mesa_numero or '—' }}</td>
+            <td>{{ r.total|dinero }}</td>
+            <td>{{ estado_badge(r.estado) }}</td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('admin.reserva_detalle', reserva_id=r.id) }}"
+                 class="btn btn-sm btn-outline-secondary" title="Ver"><i class="bi bi-eye"></i></a>
+              <a href="{{ url_for('admin.reserva_editar', reserva_id=r.id) }}"
+                 class="btn btn-sm btn-outline-secondary" title="Editar"><i class="bi bi-pencil"></i></a>
+              <form method="post" action="{{ url_for('admin.reserva_eliminar', reserva_id=r.id) }}"
+                    class="d-inline" data-confirmar="¿Eliminar la reserva #{{ r.id }}?">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="9" class="text-center text-muted py-4">No hay reservas con esos filtros.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

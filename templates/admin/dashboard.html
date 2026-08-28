@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado_badge %}
+{% block titulo %}Panel de administración{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1">Panel de administración</h1>
+    <p class="text-muted mb-0">Control total del restaurante, {{ usuario.nombre }}.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('admin.reserva_nueva') }}" class="btn btn-marca">
+      <i class="bi bi-calendar-plus me-1"></i> Nueva reserva
+    </a>
+    <a href="{{ url_for('reportes.index') }}" class="btn btn-outline-marca">
+      <i class="bi bi-file-earmark-pdf me-1"></i> Reportes
+    </a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  {% for etiqueta, valor, icono in [
+      ('Clientes', resumen.usuarios, 'bi-people'),
+      ('Platos', resumen.platos, 'bi-egg-fried'),
+      ('Reservas', resumen.reservas, 'bi-calendar-week'),
+      ('Reservas hoy', resumen.reservas_hoy, 'bi-calendar-day'),
+      ('Pendientes', resumen.pendientes, 'bi-hourglass-split')] %}
+    <div class="col-6 col-md-4 col-xl">
+      <div class="card border-0 shadow-sm tarjeta-metrica h-100">
+        <div class="card-body text-center">
+          <i class="bi {{ icono }} fs-4 text-muted"></i>
+          <div class="display-6">{{ valor }}</div>
+          <div class="small text-muted">{{ etiqueta }}</div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+  <div class="col-12 col-xl">
+    <div class="card border-0 shadow-sm h-100 bg-marca text-white">
+      <div class="card-body text-center">
+        <i class="bi bi-cash-coin fs-4"></i>
+        <div class="fs-3 fw-bold">{{ resumen.ingresos|dinero }}</div>
+        <div class="small">Ingresos confirmados</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <strong>Reservas pendientes de confirmar</strong>
+        <a href="{{ url_for('admin.reservas') }}" class="small text-marca">Ver todas</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover tabla-compacta mb-0">
+          <thead class="table-light">
+            <tr><th>#</th><th>Cliente</th><th>Fecha</th><th>Hora</th><th>Pers.</th><th>Total</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for reserva in proximas %}
+              <tr>
+                <td>{{ reserva.id }}</td>
+                <td>{{ reserva.cliente_nombre }}</td>
+                <td>{{ reserva.fecha|fecha_larga }}</td>
+                <td>{{ reserva.hora|hora_corta }}</td>
+                <td>{{ reserva.personas }}</td>
+                <td>{{ reserva.total|dinero }}</td>
+                <td class="text-end">
+                  <form method="post" action="{{ url_for('admin.reserva_estado', reserva_id=reserva.id) }}"
+                        class="d-inline">
+                    <input type="hidden" name="estado" value="confirmada">
+                    <button class="btn btn-sm btn-success" title="Confirmar">
+                      <i class="bi bi-check2"></i>
+                    </button>
+                  </form>
+                  <a href="{{ url_for('admin.reserva_detalle', reserva_id=reserva.id) }}"
+                     class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="7" class="text-muted text-center py-4">Sin reservas pendientes.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white"><strong>Platos más pedidos</strong></div>
+      <ul class="list-group list-group-flush">
+        {% for plato in top_platos %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ plato.nombre }} <small class="text-muted d-block">{{ plato.categoria }}</small></span>
+            <span class="badge bg-marca rounded-pill">{{ plato.unidades }}</span>
+          </li>
+        {% else %}
+          <li class="list-group-item text-muted">Todavía no hay pedidos registrados.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
